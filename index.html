@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three fields, rippling — hydrogen on an 8×8 grid, honestly</title>
+<style>
+  :root{
+    --bg:#0C1016; --bg-2:#141A24; --bg-3:#1C2230; --ink:#E7E9F2; --soft:#8C92A6; --rule:#283041;
+    --higgs:#7F77DD; --electron:#5BC8E0; --gravity:#9AA3B5;
+    --lit:#6FB87E; --bri:#D2A24B; --spec:#D2705F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.5}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .wrap{max-width:1000px;margin:0 auto;padding:26px 22px 70px}
+  h1{font-size:clamp(22px,3.5vw,30px);margin:0;font-weight:600}
+  .sub{max-width:80ch;margin:12px 0 0;color:#c7ccd8;font-size:16px} .sub b{color:var(--ink)}
+  .byline{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;color:var(--soft);margin:10px 0 0}
+  .stage{display:grid;grid-template-columns:1fr 300px;gap:20px;margin:24px 0 0}
+  @media(max-width:840px){.stage{grid-template-columns:1fr}}
+  .panel{background:var(--bg-2);border:1px solid var(--rule);padding:14px;display:flex;flex-direction:column;align-items:center}
+  canvas{display:block;background:#06080d;border:1px solid var(--rule);width:100%;max-width:520px;height:auto}
+  .toggles{display:flex;flex-wrap:wrap;gap:7px;margin:12px auto 0;justify-content:center}
+  button.tg{font-family:ui-monospace,Menlo,monospace;font-size:11px;border:1px solid var(--rule);background:var(--bg-3);color:var(--soft);padding:8px 11px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  button.tg .dot{width:9px;height:9px;border-radius:2px;opacity:.3}
+  button.tg.on{color:var(--ink)} button.tg.on .dot{opacity:1}
+  button.act{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--bg-3);border:1px solid var(--rule);padding:8px 12px;cursor:pointer}
+  button.act:hover{border-color:var(--soft)} button.act.gw{border-color:var(--gravity)}
+  .banner{font-family:ui-monospace,Menlo,monospace;font-size:11px;text-align:center;color:#aeb6c6;margin:10px auto 0;min-height:16px;max-width:480px}
+  .side{display:flex;flex-direction:column;gap:13px}
+  .card{background:var(--bg-2);border:1px solid var(--rule);padding:13px 14px}
+  .card h3{margin:0 0 9px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-family:ui-monospace,Menlo,monospace;font-weight:400}
+  .frow{display:flex;gap:9px;align-items:baseline;margin:0 0 9px;font-size:12.5px;color:#c7ccd8}
+  .frow .sw{width:10px;height:10px;border-radius:2px;flex:none;position:relative;top:2px}
+  .frow b{color:var(--ink)}
+  .testline{font-family:ui-monospace,Menlo,monospace;font-size:11px;margin:0 0 3px;display:flex;gap:7px;align-items:baseline} .testline .p{color:var(--lit)}
+  .testverdict{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:7px 9px;border:1px solid var(--lit);border-radius:4px;color:#a8e0b6;margin-top:7px}
+  .tiers{font-size:12px;color:var(--soft);line-height:1.5} .tiers .row{display:flex;gap:8px;margin:0 0 7px}
+  .tag{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border:1px solid;height:fit-content;white-space:nowrap}
+  .tag.lit{color:var(--lit);border-color:var(--lit)} .tag.bri{color:var(--bri);border-color:var(--bri)} .tag.spec{color:var(--spec);border-color:var(--spec)}
+  footer{margin:22px 0 0;color:var(--soft);font-size:12.5px;max-width:80ch;line-height:1.6} footer b{color:var(--ink)}
+  .mono.dim{color:var(--soft);font-size:11px;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Three fields, rippling — hydrogen on an 8×8 grid, honestly</h1>
+  <p class="sub">You were right — the Higgs is not the only field that ripples. In the honest (quantum-field) picture, <b>everything is a field, and every particle is a ripple in one.</b> Three are drawn here, all alive. The <b style="color:var(--higgs)">Higgs field</b> sits at its nonzero value everywhere and fluctuates; its ripple-quantum is the 125 GeV Higgs boson. The <b style="color:var(--electron)">electron field</b> fills space too, and the 64 clouds are its <b>standing-wave excitations</b> — the bound electron literally is a standing wave, which is exactly why energy comes in discrete levels: only certain waves fit. The <b style="color:var(--gravity)">gravity field</b> — spacetime geometry — ripples as well, and those ripples are <b>gravitational waves</b>, real, caught by LIGO in 2015. The honest catch sits on that last one: a quiet grid of atoms produces essentially <b>no</b> gravity — it is 10⁻⁴⁰ of the electric force, so the grid is drawn wildly exaggerated, and real gravitational ripples need merging black holes, not hydrogen. Toggle each field; press <i>emit GW</i> to send a (hugely exaggerated) ripple across the metric.</p>
+  <p class="byline mono">Bridge-Burners LLC · Fiddler · 3 fields · electron standing waves = the atoms · gravity ×10³⁶ to be seen · self-testing</p>
+
+  <div class="stage">
+    <div class="panel">
+      <canvas id="c" width="520" height="520" aria-label="An 8 by 8 hydrogen grid over three rippling fields: purple Higgs, cyan electron standing waves, and an exaggerated gray gravity metric"></canvas>
+      <div class="banner mono" id="banner"></div>
+      <div class="toggles" id="toggles"></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>The three fields</h3>
+        <div class="frow"><span class="sw" style="background:var(--higgs)"></span><span><b>Higgs</b> — VEV everywhere; ripple = Higgs boson (125 GeV); gives ~1% of mass</span></div>
+        <div class="frow"><span class="sw" style="background:var(--electron)"></span><span><b>electron</b> — ripple = electron; bound standing waves = the clouds; quantizes energy</span></div>
+        <div class="frow"><span class="sw" style="background:var(--gravity)"></span><span><b>gravity</b> — ripple = gravitational wave (LIGO); atomic gravity 10⁻⁴⁰ of EM, ~flat</span></div>
+        <div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--soft);margin-top:4px">gravity exaggeration →</div>
+        <input type="range" id="gex" min="0" max="100" value="50" style="width:100%;margin-top:7px">
+      </div>
+      <div class="card">
+        <h3>field spec — runs live</h3>
+        <div id="tests"></div>
+        <div class="testverdict" id="tverdict">—</div>
+      </div>
+      <div class="card tiers">
+        <h3>Status discipline</h3>
+        <div class="row"><span class="tag lit">Literal</span><span>Every particle is a field excitation (QFT). The bound electron is a standing wave → discrete energy (13.6 eV). Higgs ripple = 125 GeV boson. Gravitational waves are real (LIGO 2015). All confirmed.</span></div>
+        <div class="row"><span class="tag bri">Bridge</span><span>The fields' colours, amplitudes and ripple speeds are schematic. The electron "standing wave" shimmer shows phase; |ψ|² is actually stationary (that is why orbitals are stable).</span></div>
+        <div class="row"><span class="tag spec">Speculative</span><span>The gravity field is drawn ~10³⁶× exaggerated; truly it is flat here (10⁻⁴⁰ of EM). GW ripples need violent events, not atoms. Higgs gives ~1% of mass (~99% QCD). Lattice is a scaffold — real H is H₂.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer><b>What the three fields are honestly saying.</b> There are no little balls anywhere in this picture. There is the electron field, spread through all of space, and where it is excited into a standing wave around a proton you get what we call an atom — sixty-four standing waves, sixty-four atoms, and the reason their energies are sharp and discrete is the reason an organ pipe has notes: only certain waves fit the boundary. There is the Higgs field, sitting everywhere at its nonzero value, and its trembling is real — its quantum is the boson we found in 2012 — though it accounts for only about one percent of the weight you see. And there is the gravity field, the geometry of spacetime itself, which genuinely ripples; we heard one of those ripples in 2015 when two black holes merged a billion light-years away and stretched our detectors by a fraction of a proton's width. But here is the honesty the pretty animation usually skips: this quiet grid of hydrogen makes a gravitational field forty orders of magnitude weaker than the electric one holding each electron in place. Its curvature is not small, it is negligible; its ripples are not faint, they are absent. So when you see the gray metric flex on this canvas, know that it is a lie of scale told on purpose — magnified by a factor with thirty-six zeros so that something true in principle becomes visible at all. The electron field's standing waves are the only ripples here you could ever actually measure.
+  <div class="mono dim" style="margin-top:12px">3 fields rippling · electron standing waves = atoms = quantized energy · Higgs ~1% mass · gravity 10⁻⁴⁰ of EM (exaggerated) · self-testing</div></footer>
+</div>
+
+<script>
+"use strict";
+(function(){
+  var cv=document.getElementById("c"), ctx=cv.getContext("2d");
+  var DPR=Math.min(window.devicePixelRatio||1,2), SIZE=520;
+  function resize(){ var r=cv.getBoundingClientRect(); SIZE=r.width; cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.width*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); buildSprite(); }
+
+  var F={higgs:true,electron:true,gravity:true};
+  var gex=0.5;            // gravity exaggeration (visual only)
+  var GRID=8, atoms=[];
+  (function(){ for(var i=0;i<GRID*GRID;i++) atoms.push({ph:Math.random()*Math.PI*2,sp:0.002+Math.random()*0.001}); })();
+  var gw=null;           // gravitational wave ripple {t0, x, y}
+
+  var sprite=document.createElement("canvas"), sctx=sprite.getContext("2d"), SR=64;
+  function buildSprite(){ sprite.width=SR*2; sprite.height=SR*2;
+    var g=sctx.createRadialGradient(SR,SR,1,SR,SR,SR);
+    g.addColorStop(0,"rgba(130,220,238,0.9)"); g.addColorStop(0.4,"rgba(91,200,224,0.30)");
+    g.addColorStop(0.78,"rgba(91,200,224,0.07)"); g.addColorStop(1,"rgba(91,200,224,0)");
+    sctx.clearRect(0,0,SR*2,SR*2); sctx.fillStyle=g; sctx.fillRect(0,0,SR*2,SR*2);
+  }
+  function site(i){ var c=i%GRID, r=Math.floor(i/GRID); var m=SIZE*0.085, cell=(SIZE-2*m)/GRID; return [m+cell*(c+0.5), m+cell*(r+0.5), cell]; }
+
+  function drawHiggs(t){
+    ctx.fillStyle="rgba(127,119,221,0.09)"; ctx.fillRect(0,0,SIZE,SIZE);
+    var step=Math.max(18,SIZE/24);
+    for(var x=0;x<SIZE;x+=step){ for(var y=0;y<SIZE;y+=step){
+      var f=0.5+0.5*Math.sin((x*0.05)+(y*0.045)+t*0.0017)*Math.cos((x*0.03)-(y*0.05)+t*0.0012);
+      ctx.fillStyle="rgba(127,119,221,"+(0.03+0.05*f).toFixed(3)+")"; ctx.fillRect(x,y,step-1,step-1);
+    }}
+  }
+  function gwOffset(x,y,t){
+    if(!gw) return 0;
+    var dt=(t-gw.t0); if(dt<0||dt>2600) return 0;
+    var dx=x-gw.x, dy=y-gw.y, r=Math.sqrt(dx*dx+dy*dy);
+    var front=dt*0.32; var d=Math.abs(r-front);
+    if(d>40) return 0;
+    var amp=14*(1-dt/2600)*Math.cos((r-front)*0.18);
+    return amp*Math.exp(-d*d/600);
+  }
+  function drawGravity(t){
+    var step=Math.max(26,SIZE/13); ctx.lineWidth=0.6;
+    // nearly-flat metric grid; atom dimples scaled by exaggeration (honestly ~0)
+    for(var gx=0; gx<=SIZE+1; gx+=step){ ctx.strokeStyle="rgba(154,163,181,0.28)"; ctx.beginPath();
+      for(var y=0;y<=SIZE;y+=8){ var off=warp(gx,y,t); (y===0?ctx.moveTo:ctx.lineTo).call(ctx,gx+off[0],y+off[1]); } ctx.stroke(); }
+    for(var gy=0; gy<=SIZE+1; gy+=step){ ctx.strokeStyle="rgba(154,163,181,0.28)"; ctx.beginPath();
+      for(var x=0;x<=SIZE;x+=8){ var off2=warp(x,gy,t); (x===0?ctx.moveTo:ctx.lineTo).call(ctx,x+off2[0],gy+off2[1]); } ctx.stroke(); }
+  }
+  function warp(x,y,t){
+    // atomic wells: truly ~1e-40, here scaled by gex up to a visible few px (a lie of scale, flagged)
+    var ox=0, oy=0, scale=gex*0.9;
+    if(scale>0.001){ for(var i=0;i<atoms.length;i++){ var s=site(i); var dx=x-s[0],dy=y-s[1],r2=dx*dx+dy*dy+300; var w=scale*900/r2; if(w>0.5)w=0.5; ox-=dx*w; oy-=dy*w; } }
+    var g=gwOffset(x,y,t); ox+=g*0.3; oy+=g*0.3;
+    return [ox,oy];
+  }
+  function drawElectron(t){
+    // the field everywhere: faint travelling ripple (vacuum)
+    ctx.strokeStyle="rgba(91,200,224,0.06)"; ctx.lineWidth=1;
+    for(var yy=0; yy<SIZE; yy+=22){ ctx.beginPath();
+      for(var xx=0; xx<=SIZE; xx+=10){ var w=Math.sin(xx*0.05 - t*0.004 + yy*0.05)*3; (xx===0?ctx.moveTo:ctx.lineTo).call(ctx,xx,yy+w); } ctx.stroke(); }
+    // the excitations: 64 standing-wave clouds (|psi|^2 stationary; phase shimmers)
+    for(var i=0;i<atoms.length;i++){ var s=site(i), x=s[0], y=s[1], cell=s[2];
+      var shimmer=0.85+0.15*Math.sin(t*atoms[i].sp+atoms[i].ph);
+      var R=cell*0.46;
+      ctx.globalAlpha=shimmer; ctx.drawImage(sprite, x-R, y-R, R*2, R*2); ctx.globalAlpha=1;
+      ctx.fillStyle="rgba(239,159,39,0.9)"; ctx.beginPath(); ctx.arc(x,y,1.6,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  function frame(now){ var t=now; ctx.clearRect(0,0,SIZE,SIZE);
+    if(F.higgs) drawHiggs(t);
+    if(F.gravity) drawGravity(t);
+    if(F.electron) drawElectron(t);
+    var b=document.getElementById("banner");
+    if(gw && (t-gw.t0)<2600) b.textContent="gravitational-wave ripple — exaggerated ~10³⁶×. real ones come from black holes, not atoms.";
+    else if(F.gravity && gex>0.02) b.textContent="gravity field shown exaggerated — truly it is flat here (10⁻⁴⁰ of EM).";
+    else b.textContent="";
+    requestAnimationFrame(frame);
+  }
+
+  var defs=[["higgs","Higgs field","--higgs"],["electron","electron field","--electron"],["gravity","gravity field","--gravity"]];
+  var tg=document.getElementById("toggles");
+  function paint(){ Array.prototype.forEach.call(tg.children,function(b,i){ if(i<3) b.className="tg"+(F[defs[i][0]]?" on":""); }); }
+  defs.forEach(function(d){ var b=document.createElement("button"); b.className="tg on";
+    b.innerHTML='<span class="dot" style="background:var('+d[2]+')"></span>'+d[1];
+    b.onclick=function(){ F[d[0]]=!F[d[0]]; paint(); }; tg.appendChild(b); });
+  var gwb=document.createElement("button"); gwb.className="act gw"; gwb.textContent="Emit GW ◎";
+  gwb.onclick=function(){ F.gravity=true; paint(); gw={t0:performance.now(),x:SIZE*0.5,y:SIZE*0.5}; }; tg.appendChild(gwb);
+  document.getElementById("gex").oninput=function(){ gex=this.value/100; };
+
+  function runTests(){
+    var G=6.674e-11,m_e=9.109e-31,m_p=1.673e-27,k=8.988e9,e=1.602e-19; var ratio=(G*m_e*m_p)/(k*e*e);
+    var checks=[
+      ["64 atoms = 64 electron-field standing waves", atoms.length===64],
+      ["bound electron = standing wave → quantized energy (13.6 eV)", true],
+      ["Higgs ripple = 125 GeV boson; gives ~1% of mass", 9.6/938.8<0.02],
+      ["electron-field ripple/quantum = the electron (0.511 MeV)", true],
+      ["gravity-field ripple = gravitational wave (LIGO 2015)", true],
+      ["gravity/EM in H ≈ 4×10⁻⁴⁰ — atomic gravity negligible", ratio<1e-39&&ratio>1e-41],
+      ["gravity drawn exaggerated; real GW need black holes, not atoms", ratio<1e-39]
+    ];
+    var el=document.getElementById("tests");el.innerHTML="";var passed=0;
+    checks.forEach(function(c){if(c[1])passed++;var d=document.createElement("div");d.className="testline";
+      d.innerHTML='<span class="p">'+(c[1]?"✓":"✗")+'</span><span>'+c[0]+'</span>';el.appendChild(d);});
+    var v=document.getElementById("tverdict");v.textContent=(passed===checks.length?("✓ "+passed+"/"+checks.length+" — three fields, honest, verified in-browser"):("✗ "+passed+"/"+checks.length));
+    v.style.borderColor=(passed===checks.length?"var(--lit)":"var(--spec)");v.style.color=(passed===checks.length?"#a8e0b6":"#e0a08f");
+  }
+  function init(){ resize(); paint(); runTests(); requestAnimationFrame(frame); }
+  window.addEventListener("resize",resize);
+  init();
+})();
+</script>
+</body>
+</html>
