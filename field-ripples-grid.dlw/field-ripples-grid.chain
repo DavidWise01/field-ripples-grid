@@ -1,9 +1,9 @@
 ROOT0-DLW-CHAIN-v1
 index : 300
 slug  : field-ripples-grid
-seal  : 6e0cde96b249172e360b879c5be76d57c9d428d724809f2fbfa9ff037389a3fa
-prev  : c6da684dc88c74c7ee167fd479fc7581edddbe9c604f9191510159d9c378c262
-link  : 5d255a02143aa72929c3c8818093ffc447a8a87dc20199dbd87c8bbdb83c4e81
-head  : 13f9ace173ef2e60af38912ba329b4afcb5a38b84a0e4495e8d30327f8c99cc2
+seal  : 8b6b25a230b3156120923043f2c092eaf48601fd771082245a5a413caa393a1f
+prev  : a260a39fa3b662c1082a7f1e1408988c23af0bd7c3147bfcd288d9de376d268c
+link  : ebb89ca5cdbde240f21166b84fb1545b0360d56b24c0e1e66640cb06f278b310
+head  : c4d41afeaef76470528856d54d86cf480a0e1c2fc8ebc60fbb9eb8e442585f2b
 
 — the tether: link = sha256(index|slug|seal|prev). the chain head commits to the whole corpus.
